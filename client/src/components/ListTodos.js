@@ -8,7 +8,7 @@ const ListTodos = () => {
   //delete todo function
   async function deleteTodo(id) {
     try {
-      await fetch(`${API_BASE_URL}/todos/${id}`, {, {
+      await fetch(`${API_BASE_URL}/todos/${id}`, {
         method: "DELETE",
       });
 
