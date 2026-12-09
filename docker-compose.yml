@@ -1,0 +1,47 @@
+services:
+
+  postgres:
+    image: postgres:17
+
+    environment:
+      POSTGRES_DB: perntodo
+      POSTGRES_USER: todoapp
+      POSTGRES_PASSWORD: tp-Katec00l-tp
+
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./postgres-init.sql:/docker-entrypoint-initdb.d/init.sql
+
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+
+    environment:
+      PG_USER: todoapp
+      PG_PASSWORD: tp-Katec00l-tp
+      PG_PORT: 5432
+      PG_HOST: postgres
+      PG_DATABASE: perntodo
+
+    ports:
+      - "5000:5000"
+
+    depends_on:
+      - postgres
+
+  frontend:
+    build:
+      context: ./client
+      dockerfile: Dockerfile
+      args:
+        REACT_APP_API_URL: "http://192.168.1.209:5000"
+
+    ports:
+      - "3000:80"
+
+    depends_on:
+      - backend
+
+volumes:
+  postgres_data:

@@ -1,4 +1,5 @@
 import React, { Fragment, useState } from "react";
+import API_BASE_URL from "../config";
 
 const InputTodo = () => {
   const [description, setDescription] = useState("");
@@ -7,7 +8,7 @@ const InputTodo = () => {
     e.preventDefault();
     try {
       const body = { description };
-      await fetch("/todos", {
+      await fetch(`${API_BASE_URL}/todos`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(body),

@@ -1,5 +1,6 @@
 import React, { Fragment, useState, useEffect } from "react";
 import EditTodo from "./EditTodo";
+import API_BASE_URL from "../config";
 
 const ListTodos = () => {
   const [todos, setTodos] = useState([]);
@@ -7,7 +8,7 @@ const ListTodos = () => {
   //delete todo function
   async function deleteTodo(id) {
     try {
-      await fetch(`/todos/${id}`, {
+      await fetch(`${API_BASE_URL}/todos/${id}`, {, {
         method: "DELETE",
       });
 
@@ -18,7 +19,7 @@ const ListTodos = () => {
   }
 
   async function getTodos() {
-    const res = await fetch("/todos");
+    const res = await fetch(`${API_BASE_URL}/todos`);
     const todoArray = await res.json();
     setTodos(todoArray);
   }

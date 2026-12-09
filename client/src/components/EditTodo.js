@@ -1,4 +1,5 @@
 import React, { Fragment, useState } from "react";
+import API_BASE_URL from "../config";
 
 const EditTodo = ({ todo }) => {
   const [description, setDescription] = useState(todo.description);
@@ -6,7 +7,7 @@ const EditTodo = ({ todo }) => {
   const editText = async (id) => {
     try {
       const body = { description };
-      await fetch(`/todos/${id}`, {
+      await fetch(`${API_BASE_URL}/todos/${id}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(body),
