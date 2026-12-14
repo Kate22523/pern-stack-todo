@@ -14,7 +14,7 @@ app.use(express.json()); // req.body
 if (process.env.NODE_ENV === "production") {
   // service static content
   // npm run build
-  app.use(express.static(path.join(__dirname, "client/build")));
+ // app.use(express.static(path.join(__dirname, "client/build")));
 }
 
 // ROUTES
@@ -86,9 +86,9 @@ app.delete("/todos/:id", async (req, res) => {
   }
 });
 
-app.get("*", (req, res) => {
-  res.sendFile(path.join(__dirname, "client/build/index.html"));
-});
+//app.get("*", (req, res) => {
+ // res.sendFile(path.join(__dirname, "client/build/index.html"));
+//});
 
 app.listen(PORT, () => {
   console.log(`Server is starting on port ${PORT}`);

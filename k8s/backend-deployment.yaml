@@ -1,0 +1,43 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: backend
+  namespace: pern-todo
+
+spec:
+  replicas: 1
+
+  selector:
+    matchLabels:
+      app: backend
+
+  template:
+    metadata:
+      labels:
+        app: backend
+
+    spec:
+      containers:
+      - name: backend
+
+        image: docker.io/library/pern-stack-todo-backend:latest
+        imagePullPolicy: Never
+
+        ports:
+        - containerPort: 5000
+
+        env:
+        - name: PG_USER
+          value: todoapp
+
+        - name: PG_PASSWORD
+          value: tp-Katec00l-tp
+
+        - name: PG_HOST
+          value: postgres
+
+        - name: PG_PORT
+          value: "5432"
+
+        - name: PG_DATABASE
+          value: perntodo
