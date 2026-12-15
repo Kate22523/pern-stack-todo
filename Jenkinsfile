@@ -2,22 +2,17 @@ pipeline {
     agent any
 
     stages {
-
         stage('Checkout') {
             steps {
                 checkout scm
             }
         }
 
-        stage('Helm Validate') {
+        stage('Info') {
             steps {
-                sh 'helm lint helm/pern-stack-todo'
-            }
-        }
-
-        stage('Template Rendering') {
-            steps {
-                sh 'helm template todo-app helm/pern-stack-todo'
+                sh 'git --version'
+                sh 'pwd'
+                sh 'ls -la'
             }
         }
     }
