@@ -16,8 +16,8 @@ postgres:
     tag: "17"
 
   database: perntodo
-  username: todoapp
-  password: tp-Katec00l-tp
+  username: changeme123
+  password: changeme123
   db_port: 5432
   
   persistence:

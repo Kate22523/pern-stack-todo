@@ -30,12 +30,18 @@ spec:
         - name: PG_DATABASE
           value: "{{ .Values.postgres.database }}"
 
-        - name: PG_USER
-          value: "{{ .Values.postgres.username }}"
+        - name: POSTGRES_USER
+          valueFrom:
+            secretKeyRef:
+              name: postgres-secret
+              key: username
 
-        - name: PG_PASSWORD
-          value: "{{ .Values.postgres.password }}"
-        
+        - name: POSTGRES_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: postgres-secret
+              key: password
+              
         - name: PG_PORT
           value: "{{ .Values.postgres.db_port }}"
 

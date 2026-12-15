@@ -27,10 +27,16 @@ spec:
           value: "{{ .Values.postgres.database }}"
 
         - name: POSTGRES_USER
-          value: "{{ .Values.postgres.username }}"
+          valueFrom:
+            secretKeyRef:
+              name: postgres-secret
+              key: username
 
         - name: POSTGRES_PASSWORD
-          value: "{{ .Values.postgres.password }}"
+          valueFrom:
+            secretKeyRef:
+              name: postgres-secret
+              key: password
 
         ports:
         - containerPort: 5432
@@ -44,10 +50,9 @@ spec:
 
       volumes:
       - name: postgres-storage
-
+        persistentVolumeClaim:
+          claimName: postgres-pvc
+          
       - name: init-script
         configMap:
           name: postgres-init
-
-        persistentVolumeClaim:
-          claimName: postgres-pvc

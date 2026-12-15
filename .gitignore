@@ -6,6 +6,7 @@
 /.pnp
 .pnp.js
 *.tar
+/helm/pern-stack-todo/values_local.yaml
 
 # testing
 /coverage
