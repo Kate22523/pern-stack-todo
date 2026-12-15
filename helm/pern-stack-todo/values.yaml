@@ -1,0 +1,21 @@
+frontend:
+  image:
+    repository: docker.io/library/pern-stack-todo-frontend
+    tag: latest
+
+backend:
+  image:
+    repository: docker.io/library/pern-stack-todo-backend
+    tag: latest
+
+postgres:
+  image:
+    repository: postgres
+    tag: "17"
+
+  database: perntodo
+  username: todoapp
+  password: tp-Katec00l-tp
+
+ingress:
+  host: todo.local
