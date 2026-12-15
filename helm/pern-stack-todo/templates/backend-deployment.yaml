@@ -21,6 +21,7 @@ spec:
       - name: backend
 
         image: "{{ .Values.backend.image.repository }}:{{ .Values.backend.image.tag }}"
+        imagePullPolicy: {{ .Values.backend.image.pullPolicy }}
 
         env:
         - name: PG_HOST
@@ -34,6 +35,9 @@ spec:
 
         - name: PG_PASSWORD
           value: "{{ .Values.postgres.password }}"
+        
+        - name: PG_PORT
+          value: "{{ .Values.postgres.db_port }}"
 
         ports:
         - containerPort: 5000

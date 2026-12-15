@@ -1,0 +1,53 @@
+apiVersion: apps/v1
+kind: Deployment
+
+metadata:
+  name: postgres
+
+spec:
+  replicas: 1
+
+  selector:
+    matchLabels:
+      app: postgres
+
+  template:
+    metadata:
+      labels:
+        app: postgres
+
+    spec:
+      containers:
+      - name: postgres
+
+        image: "{{ .Values.postgres.image.repository }}:{{ .Values.postgres.image.tag }}"
+
+        env:
+        - name: POSTGRES_DB
+          value: "{{ .Values.postgres.database }}"
+
+        - name: POSTGRES_USER
+          value: "{{ .Values.postgres.username }}"
+
+        - name: POSTGRES_PASSWORD
+          value: "{{ .Values.postgres.password }}"
+
+        ports:
+        - containerPort: 5432
+
+        volumeMounts:
+        - name: postgres-storage
+          mountPath: /var/lib/postgresql/data
+        
+        - name: init-script
+          mountPath: /docker-entrypoint-initdb.d
+
+      volumes:
+      - name: postgres-storage
+
+      - name: init-script
+        configMap:
+          name: postgres-init
+
+        persistentVolumeClaim:
+          claimName: postgres-pvc

@@ -2,11 +2,13 @@ frontend:
   image:
     repository: docker.io/library/pern-stack-todo-frontend
     tag: latest
+    pullPolicy: Never
 
 backend:
   image:
     repository: docker.io/library/pern-stack-todo-backend
     tag: latest
+    pullPolicy: Never
 
 postgres:
   image:
@@ -16,6 +18,12 @@ postgres:
   database: perntodo
   username: todoapp
   password: tp-Katec00l-tp
+  db_port: 5432
+  
+  persistence:
+    enabled: true
+    size: 5Gi
+    storageClass: local-path
 
 ingress:
   host: todo.local
