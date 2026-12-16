@@ -6,11 +6,15 @@ pipeline {
 
     stages {
 
-        stage('Tool Check') {
+        stage('Helm Lint') {
             steps {
-                sh 'git --version'
-                sh 'kubectl version --client'
-                sh 'helm version'
+                sh 'helm lint helm/pern-stack-todo'
+            }
+        }
+
+        stage('Helm Template') {
+            steps {
+                sh 'helm template todo-app helm/pern-stack-todo'
             }
         }
     }
