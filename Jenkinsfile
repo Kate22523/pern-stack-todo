@@ -24,11 +24,16 @@ pipeline {
             }
         }
 
-        stage('Cluster Check') {
+        stage('Deploy') {
             steps {
-                sh 'kubectl get pods -A'
+                sh '''
+                helm upgrade --install \
+                    todo-app \
+                    helm/pern-stack-todo \
+                    -n pern-todo \
+                    -f values-local.yaml
+                '''
             }
         }
-
     }
 }
