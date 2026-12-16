@@ -1,18 +1,16 @@
 pipeline {
-    agent any
+
+    agent {
+        label 'helm-agent'
+    }
 
     stages {
-        stage('Checkout') {
-            steps {
-                checkout scm
-            }
-        }
 
-        stage('Info') {
+        stage('Tool Check') {
             steps {
                 sh 'git --version'
-                sh 'pwd'
-                sh 'ls -la'
+                sh 'kubectl version --client'
+                sh 'helm version'
             }
         }
     }
