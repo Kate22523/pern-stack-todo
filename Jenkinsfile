@@ -18,7 +18,7 @@ pipeline {
             }
         }
 
-        stage('Helm Template With Credentials') {
+        stage('Generate CI Values') {
             steps {
                 withCredentials([
                     string(credentialsId: 'postgres-username', variable: 'DB_USER'),
@@ -27,68 +27,47 @@ pipeline {
 
                     sh '''
                     cat > values-ci.yaml <<EOF
-        postgres:
-        username: ${DB_USER}
-        password: ${DB_PASSWORD}
-        EOF
+postgres:
+  username: ${DB_USER}
+  password: ${DB_PASSWORD}
+EOF
 
-                    helm template todo-app helm/pern-stack-todo \
-                    -f values-ci.yaml
-                    '''
-                }
-            }
-        }
-
-        stage('Render') {
-            steps {
-                withCredentials([
-                    string(credentialsId: 'postgres-username', variable: 'DB_USER'),
-                    string(credentialsId: 'postgres-password', variable: 'DB_PASSWORD')
-                ]) {
-                    sh '''
-                    cat > values-ci.yaml << EOF
-        postgres:
-        username: ${DB_USER}
-        password: ${DB_PASSWORD}
-        EOF
-
-                    echo "Generated values file"
-
+                    echo "Generated CI values file"
                     ls -l values-ci.yaml
-
-                    helm template todo-app helm/pern-stack-todo \
-                    -f values-ci.yaml > rendered.yaml
-
-                    echo "Template rendered successfully"
-
-                    wc -l rendered.yaml
                     '''
                 }
             }
         }
-        
+
+        stage('Helm Template') {
+            steps {
+                sh '''
+                helm template todo-app \
+                  helm/pern-stack-todo \
+                  -f values-ci.yaml \
+                  > rendered.yaml
+
+                echo "Rendered successfully"
+                wc -l rendered.yaml
+                '''
+            }
+        }
+
+        stage('Cluster Check') {
+            steps {
+                sh 'kubectl get pods -A'
+            }
+        }
+
         stage('Deploy') {
             steps {
-
-                withCredentials([
-                    string(credentialsId: 'postgres-username', variable: 'DB_USER'),
-                    string(credentialsId: 'postgres-password', variable: 'DB_PASSWORD')
-                ]) {
-
-                    sh '''
-                    cat > values-ci.yaml << EOF
-                    postgres:
-                    username: ${DB_USER}
-                    password: ${DB_PASSWORD}
-                    EOF
-
-                    helm upgrade --install \
-                    todo-app \
-                    helm/pern-stack-todo \
-                    -n pern-todo \
-                    -f values-ci.yaml
-                    '''
-                }
+                sh '''
+                helm upgrade --install \
+                  todo-app \
+                  helm/pern-stack-todo \
+                  -n pern-todo \
+                  -f values-ci.yaml
+                '''
             }
         }
     }
