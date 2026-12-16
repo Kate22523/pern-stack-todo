@@ -18,12 +18,27 @@ pipeline {
             }
         }
 
-        stage('Helm Template') {
+        stage('Helm Template With Credentials') {
             steps {
-                sh 'helm template todo-app helm/pern-stack-todo'
+                withCredentials([
+                    string(credentialsId: 'postgres-username', variable: 'DB_USER'),
+                    string(credentialsId: 'postgres-password', variable: 'DB_PASSWORD')
+                ]) {
+
+                    sh '''
+                    cat > values-ci.yaml <<EOF
+        postgres:
+        username: ${DB_USER}
+        password: ${DB_PASSWORD}
+        EOF
+
+                    helm template todo-app helm/pern-stack-todo \
+                    -f values-ci.yaml
+                    '''
+                }
             }
         }
-
+        
         stage('Render') {
             steps {
                 withCredentials([
