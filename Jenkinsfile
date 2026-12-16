@@ -24,15 +24,23 @@ pipeline {
             }
         }
 
-        stage('Deploy') {
+        stage('Render') {
             steps {
-                sh '''
-                helm upgrade --install \
-                    todo-app \
-                    helm/pern-stack-todo \
-                    -n pern-todo \
-                    -f values-local.yaml
-                '''
+                withCredentials([
+                    string(credentialsId: 'postgres-username', variable: 'DB_USER'),
+                    string(credentialsId: 'postgres-password', variable: 'DB_PASSWORD')
+                ]) {
+                    sh '''
+                    cat > values-ci.yaml << EOF
+                    postgres:
+                    username: ${DB_USER}
+                    password: ${DB_PASSWORD}
+                    EOF
+
+                    helm template todo-app helm/pern-stack-todo \
+                    -f values-ci.yaml
+                    '''
+                }
             }
         }
     }
