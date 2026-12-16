@@ -23,16 +23,12 @@ pipeline {
                 sh 'helm template todo-app helm/pern-stack-todo'
             }
         }
-        
-        stage('Deploy') {
+
+        stage('Cluster Check') {
             steps {
-                sh '''
-                helm upgrade --install \
-                todo-app \
-                helm/pern-stack-todo \
-                -n pern-todo
-                '''
+                sh 'kubectl get pods -A'
             }
         }
+
     }
 }
