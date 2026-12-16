@@ -32,13 +32,21 @@ pipeline {
                 ]) {
                     sh '''
                     cat > values-ci.yaml << EOF
-                    postgres:
-                    username: ${DB_USER}
-                    password: ${DB_PASSWORD}
-                    EOF
+        postgres:
+        username: ${DB_USER}
+        password: ${DB_PASSWORD}
+        EOF
+
+                    echo "Generated values file"
+
+                    ls -l values-ci.yaml
 
                     helm template todo-app helm/pern-stack-todo \
-                    -f values-ci.yaml
+                    -f values-ci.yaml > rendered.yaml
+
+                    echo "Template rendered successfully"
+
+                    wc -l rendered.yaml
                     '''
                 }
             }
