@@ -124,14 +124,7 @@ EOF
                         ]) {
                             sh '''
                                 set -eu
-                                umask 077
-
-                                mkdir -p .docker-auth
-
-                                aws ecr get-login-password \
-                                --region eu-west-1 > .docker-auth/ecr-password
-
-                                set -eu
+                                set +x
                                 umask 077
 
                                 mkdir -p .docker-auth
@@ -147,11 +140,9 @@ EOF
 
                                 chmod 600 .docker-auth/config.json
 
-                                echo "ECR authentication configuration created successfully"
-                               
                                 test -s .docker-auth/config.json
 
-                                echo "Docker authentication file exists"n
+                                echo "ECR authentication configuration created successfully"
                             '''
 
                             try {
