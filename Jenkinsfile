@@ -161,6 +161,19 @@ EOF
                                         set -eu
 
                                         export DOCKER_CONFIG="$WORKSPACE/.docker-auth"
+                                        echo "BuildKit authentication diagnostic"
+
+                                        id
+
+                                        echo "DOCKER_CONFIG=$DOCKER_CONFIG"
+
+                                        ls -ld "$DOCKER_CONFIG"
+
+                                        ls -l "$DOCKER_CONFIG/config.json"
+
+                                        test -r "$DOCKER_CONFIG/config.json"
+
+                                        echo "Authentication file is readable"
 
                                         buildctl-daemonless.sh build \
                                         --frontend dockerfile.v0 \
