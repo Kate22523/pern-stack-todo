@@ -70,6 +70,7 @@ EOF
                 '''
             }
         }
+        
         stage('AWS Authentication Check') {
             steps {
                 withCredentials([
@@ -90,6 +91,14 @@ EOF
                             pern-stack-todo-frontend \
                         --query 'repositories[].repositoryName'
                     '''
+                }
+            }
+        }
+
+        stage('BuildKit Check') {
+            steps {
+                container('buildkit') {
+                    sh 'buildctl --version'
                 }
             }
         }
