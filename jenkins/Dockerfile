@@ -11,8 +11,13 @@ RUN curl -LO "https://dl.k8s.io/release/$(curl -L -s https://dl.k8s.io/release/s
 RUN curl https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3 | bash
 
 RUN apt-get update && \
-    apt-get install -y unzip curl && \
-    rm -rf /var/lib/apt/lists/*
+    apt-get install -y \
+      curl \
+      unzip \
+      ca-certificates \
+      git \
+      python3 \
+    && rm -rf /var/lib/apt/lists/*
 
 RUN curl -fsSL \
     "https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip" \
