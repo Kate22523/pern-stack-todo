@@ -22,3 +22,6 @@
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
+values-ci.yaml
+rendered.yaml
+.docker-auth/

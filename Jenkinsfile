@@ -1,4 +1,8 @@
 pipeline {
+    environment {
+        AWS_REGION = 'eu-west-1'
+        ECR_REGISTRY = '711962919915.dkr.ecr.eu-west-1.amazonaws.com'
+    }
 
     agent {
         label 'helm-agent'
@@ -15,27 +19,6 @@ pipeline {
         stage('Helm Lint') {
             steps {
                 sh 'helm lint helm/pern-stack-todo'
-            }
-        }
-
-        stage('Generate CI Values') {
-            steps {
-                withCredentials([
-                    string(credentialsId: 'postgres-username', variable: 'DB_USER'),
-                    string(credentialsId: 'postgres-password', variable: 'DB_PASSWORD')
-                ]) {
-
-                    sh '''
-                    cat > values-ci.yaml <<EOF
-postgres:
-  username: ${DB_USER}
-  password: ${DB_PASSWORD}
-EOF
-
-                    echo "Generated CI values file"
-                    ls -l values-ci.yaml
-                    '''
-                }
             }
         }
 
@@ -290,10 +273,10 @@ EOF
                         ECR_REGISTRY="711962919915.dkr.ecr.eu-west-1.amazonaws.com"
 
                         cat > values-ci.yaml <<EOF
-        postgres:
-        username: "${DB_USER}"
-        password: "${DB_PASSWORD}"
-        EOF
+                        postgres:
+                            username: "${DB_USER}"
+                            password: "${DB_PASSWORD}"
+                        EOF
 
                         helm upgrade --install todo-app helm/pern-stack-todo \
                         --namespace pern-todo \
