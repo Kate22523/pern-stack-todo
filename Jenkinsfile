@@ -70,7 +70,7 @@ EOF
                 '''
             }
         }
-        
+
         stage('AWS Authentication Check') {
             steps {
                 withCredentials([
@@ -99,6 +99,79 @@ EOF
             steps {
                 container('buildkit') {
                     sh 'buildctl --version'
+                }
+            }
+        }
+
+        stage('Build and Push Backend') {
+            steps {
+                withCredentials([
+                    [$class: 'AmazonWebServicesCredentialsBinding',
+                    credentialsId: 'aws-ecr-credentials']
+                ]) {
+                    script {
+                        def accountId = sh(
+                            script: 'aws sts get-caller-identity --query Account --output text',
+                            returnStdout: true
+                        ).trim()
+
+                        def registry = "${accountId}.dkr.ecr.eu-west-1.amazonaws.com"
+                        def imageTag = env.GIT_COMMIT.take(7)
+
+                        withEnv([
+                            "ECR_REGISTRY=${registry}",
+                            "IMAGE_TAG=${imageTag}"
+                        ]) {
+                            sh '''
+                                set -eu
+                                umask 077
+
+                                mkdir -p .docker-auth
+
+                                aws ecr get-login-password \
+                                --region eu-west-1 > .docker-auth/ecr-password
+
+                                python3 - <<'PY'
+        import base64
+        import json
+        import os
+
+        registry = os.environ["ECR_REGISTRY"]
+
+        with open(".docker-auth/ecr-password") as f:
+            password = f.read().strip()
+
+        auth = base64.b64encode(
+            ("AWS:" + password).encode()
+        ).decode()
+
+        with open(".docker-auth/config.json", "w") as f:
+            json.dump({"auths": {registry: {"auth": auth}}}, f)
+        PY
+
+                                rm -f .docker-auth/ecr-password
+                            '''
+
+                            try {
+                                container('buildkit') {
+                                    sh '''
+                                        set -eu
+
+                                        export DOCKER_CONFIG="$WORKSPACE/.docker-auth"
+
+                                        buildctl-daemonless.sh build \
+                                        --frontend dockerfile.v0 \
+                                        --local context=. \
+                                        --local dockerfile=. \
+                                        --opt filename=Dockerfile \
+                                        --output "type=image,name=${ECR_REGISTRY}/pern-stack-todo-backend:${IMAGE_TAG},push=true"
+                                    '''
+                                }
+                            } finally {
+                                sh 'rm -rf .docker-auth'
+                            }
+                        }
+                    }
                 }
             }
         }
