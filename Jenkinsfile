@@ -151,8 +151,7 @@ EOF
                                
                                 test -s .docker-auth/config.json
 
-                                echo "Docker authentication file exists"
-                                rm -f .docker-auth/config.json
+                                echo "Docker authentication file exists"n
                             '''
 
                             try {
