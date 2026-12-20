@@ -254,26 +254,17 @@ pipeline {
                         set +x
                         umask 077
 
+                        trap 'rm -f values-ci.json' EXIT
+
                         IMAGE_TAG=$(git rev-parse --short=7 HEAD)
 
-                        ECR_REGISTRY="711962919915.dkr.ecr.eu-west-1.amazonaws.com"
+                        python3 -c 'import json, os; json.dump({"postgres": {"username": os.environ["DB_USER"], "password": os.environ["DB_PASSWORD"]}}, open("values-ci.json", "w"))'
 
-                        cat > values-ci.yaml <<EOF
-                        postgres:
-                            username: "${DB_USER}"
-                            password: "${DB_PASSWORD}"
-                        EOF
-
-                        helm template todo-app \
-                            helm/pern-stack-todo \
-                            -f values-ci.yaml \
-                            > rendered.yaml
-
-                        wc -l rendered.yaml                        
+                        echo "CI values file generated"
 
                         helm upgrade --install todo-app helm/pern-stack-todo \
                         --namespace pern-todo \
-                        --values values-ci.yaml \
+                        --values values-ci.json \
                         --set-string backend.image.repository="${ECR_REGISTRY}/pern-stack-todo-backend" \
                         --set-string backend.image.tag="${IMAGE_TAG}" \
                         --set backend.image.pullPolicy=IfNotPresent \
@@ -283,9 +274,10 @@ pipeline {
                         --wait \
                         --timeout 10m
 
-                        rm -f values-ci.yaml
+                        echo "Helm upgrade completed"
 
-                        echo "Helm deployment completed"
+                        kubectl get deployments -n pern-todo \
+                        -o custom-columns=NAME:.metadata.name,IMAGE:.spec.template.spec.containers[0].image
                     '''
                 }
             }
@@ -307,6 +299,32 @@ pipeline {
                     kubectl get deployments -n pern-todo
 
                     echo "Frontend and backend rollouts completed"
+                '''
+            }
+        }
+
+        stage('Verify Image Versions') {
+            steps {
+                sh '''
+                    set -eu
+
+                    IMAGE_TAG=$(git rev-parse --short=7 HEAD)
+
+                    EXPECTED_BACKEND="${ECR_REGISTRY}/pern-stack-todo-backend:${IMAGE_TAG}"
+                    EXPECTED_FRONTEND="${ECR_REGISTRY}/pern-stack-todo-frontend:${IMAGE_TAG}"
+
+                    ACTUAL_BACKEND=$(kubectl get deployment backend \
+                    -n pern-todo \
+                    -o jsonpath='{.spec.template.spec.containers[0].image}')
+
+                    ACTUAL_FRONTEND=$(kubectl get deployment frontend \
+                    -n pern-todo \
+                    -o jsonpath='{.spec.template.spec.containers[0].image}')
+
+                    test "$ACTUAL_BACKEND" = "$EXPECTED_BACKEND"
+                    test "$ACTUAL_FRONTEND" = "$EXPECTED_FRONTEND"
+
+                    echo "Both deployments use the expected ECR images"
                 '''
             }
         }
