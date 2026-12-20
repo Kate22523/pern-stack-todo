@@ -27,3 +27,6 @@ postgres:
 
 ingress:
   host: todo.local
+
+imagePullSecrets:
+  - name: ecr-pull-secret

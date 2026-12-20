@@ -17,6 +17,9 @@ spec:
         app: backend
 
     spec:
+      imagePullSecrets:
+      - name: {{ .Values.imsagePullSecrets.name }}
+
       containers:
       - name: backend
 

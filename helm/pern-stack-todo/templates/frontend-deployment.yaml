@@ -17,6 +17,9 @@ spec:
         app: frontend
 
     spec:
+      imagePullSecrets:
+      - name: {{ .Values.imsagePullSecrets.name }}
+
       containers:
       - name: frontend
 
