@@ -131,25 +131,28 @@ EOF
                                 aws ecr get-login-password \
                                 --region eu-west-1 > .docker-auth/ecr-password
 
-                                python3 - <<'PY'
-        import base64
-        import json
-        import os
+                                set -eu
+                                umask 077
 
-        registry = os.environ["ECR_REGISTRY"]
+                                mkdir -p .docker-auth
 
-        with open(".docker-auth/ecr-password") as f:
-            password = f.read().strip()
+                                ECR_PASSWORD=$(aws ecr get-login-password --region eu-west-1)
 
-        auth = base64.b64encode(
-            ("AWS:" + password).encode()
-        ).decode()
+                                AUTH=$(printf 'AWS:%s' "$ECR_PASSWORD" | base64 | tr -d '\n')
 
-        with open(".docker-auth/config.json", "w") as f:
-            json.dump({"auths": {registry: {"auth": auth}}}, f)
-        PY
+                                printf '{"auths":{"%s":{"auth":"%s"}}}\n' \
+                                "$ECR_REGISTRY" "$AUTH" > .docker-auth/config.json
 
-                                rm -f .docker-auth/ecr-password
+                                unset ECR_PASSWORD AUTH
+
+                                chmod 600 .docker-auth/config.json
+
+                                echo "ECR authentication configuration created successfully"
+                               
+                                test -s .docker-auth/config.json
+
+                                echo "Docker authentication file exists"
+                                rm -f .docker-auth/config.json
                             '''
 
                             try {
