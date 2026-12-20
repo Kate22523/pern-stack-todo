@@ -29,4 +29,4 @@ ingress:
   host: todo.local
 
 imagePullSecrets:
-  - name: ecr-pull-secret
+  name: ecr-pull-secret
