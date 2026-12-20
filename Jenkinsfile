@@ -70,5 +70,28 @@ EOF
                 '''
             }
         }
+        stage('AWS Authentication Check') {
+            steps {
+                withCredentials([
+                    [$class: 'AmazonWebServicesCredentialsBinding',
+                    credentialsId: 'aws-ecr-credentials']
+                ]) {
+                    sh '''
+                        aws --version
+
+                        aws sts get-caller-identity \
+                        --query '{Account:Account,Arn:Arn}' \
+                        --output json
+
+                        aws ecr describe-repositories \
+                        --region eu-west-1 \
+                        --repository-names \
+                            pern-stack-todo-backend \
+                            pern-stack-todo-frontend \
+                        --query 'repositories[].repositoryName'
+                    '''
+                }
+            }
+        }
     }
 }
