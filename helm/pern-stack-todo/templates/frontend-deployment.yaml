@@ -18,7 +18,7 @@ spec:
 
     spec:
       imagePullSecrets:
-      - name: {{ .Values.imsagePullSecrets.name }}
+      - name: "{{ .Values.imagePullSecrets.name }}""
 
       containers:
       - name: frontend
