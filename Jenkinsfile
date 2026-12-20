@@ -22,20 +22,6 @@ pipeline {
             }
         }
 
-        stage('Helm Template') {
-            steps {
-                sh '''
-                helm template todo-app \
-                  helm/pern-stack-todo \
-                  -f values-ci.yaml \
-                  > rendered.yaml
-
-                echo "Rendered successfully"
-                wc -l rendered.yaml
-                '''
-            }
-        }
-
         stage('Cluster Check') {
             steps {
                 sh 'kubectl get pods -A'
