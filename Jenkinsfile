@@ -264,6 +264,13 @@ pipeline {
                             password: "${DB_PASSWORD}"
                         EOF
 
+                        helm template todo-app \
+                            helm/pern-stack-todo \
+                            -f values-ci.yaml \
+                            > rendered.yaml
+
+                        wc -l rendered.yaml                        
+
                         helm upgrade --install todo-app helm/pern-stack-todo \
                         --namespace pern-todo \
                         --values values-ci.yaml \
