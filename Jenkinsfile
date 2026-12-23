@@ -398,7 +398,7 @@ pipeline {
                             echo "Checking backend liveness..."
 
                             curl -fsS \
-                            http://127.0.0.1:${PORT}/health \
+                            http://127.0.0.1:${PORT}/health-test-failure \
                             > /dev/null
 
                             echo "Checking Todo API..."
