@@ -355,46 +355,6 @@ pipeline {
                 '''
             }
         }
-<<<<<<< Updated upstream
-        
-        stage('Application Smoke Test') {
-            steps {
-                sh '''
-                    set -eu
-
-                    kubectl port-forward \
-                    svc/backend \
-                    15000:5000 \
-                    -n pern-todo \
-                    > /tmp/pern-port-forward.log 2>&1 &
-
-                    PF_PID=$!
-
-                    trap 'kill "$PF_PID" 2>/dev/null || true' EXIT
-
-                    echo "Waiting for backend API..."
-
-                    SUCCESS=0
-
-                    for i in $(seq 1 20); do
-                        if curl -fsS http://127.0.0.1:15000/ready > /dev/null; then
-                            SUCCESS=1
-                            break
-                        fi
-
-                        sleep 2
-                    done
-
-                    if [ "$SUCCESS" -ne 1 ]; then
-                        echo "Backend readiness smoke test failed"
-                        exit 1
-                    fi
-
-                    curl -fsS http://127.0.0.1:15000/health
-
-                    echo "Application smoke test passed"
-                '''
-=======
 
         stage('Smoke Test and Rollback') {
             steps {
@@ -476,7 +436,6 @@ pipeline {
                         error("Deployment smoke test failed. Check rollback logs.")
                     }
                 }
->>>>>>> Stashed changes
             }
         }
     }
