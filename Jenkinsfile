@@ -7,6 +7,10 @@ pipeline {
     agent {
         label 'helm-agent'
     }
+    
+    options {
+        disableConcurrentBuilds()
+    }
 
     stages {
 
@@ -243,6 +247,28 @@ pipeline {
             }
         }
 
+        stage('Save Previous Helm Revision') {
+            steps {
+                script {
+                    env.PREVIOUS_HELM_REVISION = sh(
+                        script: '''
+                            helm history todo-app \
+                            -n pern-todo \
+                            -o json |
+                            python3 -c 'import json,sys; h=json.load(sys.stdin); d=[r for r in h if r["status"] == "deployed"]; print(d[-1]["revision"] if d else "")'
+                        ''',
+                        returnStdout: true
+                    ).trim()
+
+                    if (!env.PREVIOUS_HELM_REVISION) {
+                        error("No previously deployed Helm revision found")
+                    }
+
+                    echo "Previous Helm revision: ${env.PREVIOUS_HELM_REVISION}"
+                }
+            }
+        }
+
         stage('Deploy to K3s') {
             steps {
                 withCredentials([
@@ -329,6 +355,7 @@ pipeline {
                 '''
             }
         }
+<<<<<<< Updated upstream
         
         stage('Application Smoke Test') {
             steps {
@@ -367,6 +394,89 @@ pipeline {
 
                     echo "Application smoke test passed"
                 '''
+=======
+
+        stage('Smoke Test and Rollback') {
+            steps {
+                script {
+                    try {
+                        sh '''
+                            set -eu
+
+                            PORT=15000
+
+                            kubectl port-forward \
+                            svc/backend \
+                            ${PORT}:5000 \
+                            -n pern-todo \
+                            > /tmp/pern-port-forward.log 2>&1 &
+
+                            PF_PID=$!
+
+                            trap 'kill "$PF_PID" 2>/dev/null || true' EXIT
+
+                            echo "Waiting for backend readiness..."
+
+                            SUCCESS=0
+
+                            for i in $(seq 1 20); do
+                                if curl -fsS \
+                                http://127.0.0.1:${PORT}/ready \
+                                > /dev/null; then
+                                    SUCCESS=1
+                                    break
+                                fi
+
+                                sleep 2
+                            done
+
+                            if [ "$SUCCESS" -ne 1 ]; then
+                                echo "ERROR: Backend readiness test failed"
+                                exit 1
+                            fi
+
+                            echo "Checking backend liveness..."
+
+                            curl -fsS \
+                            http://127.0.0.1:${PORT}/health \
+                            > /dev/null
+
+                            echo "Checking Todo API..."
+
+                            curl -fsS \
+                            http://127.0.0.1:${PORT}/api/todos \
+                            > /dev/null
+
+                            echo "All smoke tests passed!"
+                        '''
+                    } catch (err) {
+                        echo "Smoke test failed. Rolling back Helm release..."
+
+                        try {
+                            sh """
+                                helm rollback todo-app ${env.PREVIOUS_HELM_REVISION} \
+                                -n pern-todo \
+                                --wait \
+                                --timeout 10m
+
+                                kubectl rollout status deployment/backend \
+                                -n pern-todo \
+                                --timeout=300s
+
+                                kubectl rollout status deployment/frontend \
+                                -n pern-todo \
+                                --timeout=300s
+                            """
+
+                            echo "Rollback completed successfully"
+                        } catch (rollbackError) {
+                            echo "Rollback failed: ${rollbackError}"
+                        }
+
+                        error("Deployment smoke test failed. Check rollback logs.")
+                    }
+                }
+>>>>>>> Stashed changes
             }
         }
     }
